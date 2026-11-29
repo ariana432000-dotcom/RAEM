@@ -1243,9 +1243,15 @@ def load_forecast_log(ticker: str) -> pd.DataFrame:
     if not os.path.exists(path):
         return pd.DataFrame(columns=FORECAST_LOG_COLUMNS)
     try:
-        return pd.read_csv(path)
+        log = pd.read_csv(path)
     except pd.errors.EmptyDataError:
         return pd.DataFrame(columns=FORECAST_LOG_COLUMNS)
+    # these hold True/False beside older 0.0/1.0, so pandas 3 reads them as text (or as numbers when empty) and then
+    # refuses the True/False that grading writes; as plain objects they take any of them
+    for col in ("within_tolerance", "direction_correct"):
+        if col in log.columns:
+            log[col] = log[col].astype(object)
+    return log
 
 
 def record_forecast(ticker: str, forecast: dict) -> int:

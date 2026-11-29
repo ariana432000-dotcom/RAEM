@@ -604,7 +604,7 @@ function agentPanel(d) {
 function trackPanel(d) {
   const h = d.hitrate, pm = (h.per_model || []).slice().sort((a, b) => (b.graded_calls || 0) - (a.graded_calls || 0)), hz = h.by_horizon || [];
   const edge = v => v == null ? "–" : `<span class="${cls(v)}">${v > 0 ? "+" : ""}${v.toFixed(1)}</span>`;
-  const recent = (h.recent_calls || []).slice(0, 8);
+  const recent = (h.recent_calls || []).slice(-8);          // the list runs oldest first: show the newest eight
   return card(`Track record ${hint(GLOSS.track)}`, "How past forecasts did against the actual closes.", "", `
     <p class="verdict-text">${esc(h.verdict)}</p>
     <div class="two" style="margin-top:18px">
